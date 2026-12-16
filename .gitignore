@@ -25,7 +25,11 @@ Thumbs.db
 .DS_Store
 
 # Local Graphify caches and interpreter paths; keep the portable map outputs.
-graphify-out/cache/
-graphify-out/.graphify*
+**/graphify-out/cache/
+**/graphify-out/.graphify*
 
 /brag-output/
+# Tauri (Rust port) build output; build with CARGO_TARGET_DIR outside OneDrive.
+src-tauri/target/
+src-tauri/gen/
+src-tauri/web/

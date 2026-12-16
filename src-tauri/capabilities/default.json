@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "MISO windows: event listening only; app commands enforce their own window checks.",
+  "windows": ["pet", "setup", "settings"],
+  "permissions": ["core:event:default"]
+}

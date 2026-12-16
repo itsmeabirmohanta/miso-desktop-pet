@@ -3,6 +3,11 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { resolve, join, dirname } from "node:path";
 import assert from "node:assert/strict";
+const tauri = process.argv.includes("--tauri");
+assert.ok(
+  !tauri || process.argv.includes("--executable"),
+  "Pass the Tauri executable",
+);
 const profileRoot = await mkdtemp(join(tmpdir(), "butler-release-check-"));
 const profile = join(profileRoot, "first-run-profile");
 assert.equal(dirname(resolve(profileRoot)), resolve(tmpdir()));
@@ -24,6 +29,7 @@ const child = spawn(
   ),
   [
     `--user-data-dir=${profile}`,
+    ...(tauri ? [`--data-dir=${join(profileRoot, "tauri-data")}`] : []),
     ...(process.argv.includes("--safe-mode") ? ["--safe-mode"] : []),
   ],
   { env, cwd: profileRoot, windowsHide: true, stdio: "ignore" },
@@ -38,13 +44,20 @@ try {
   for (let i = 0; i < 20; i++) {
     if (exited) throw new Error("Packaged application exited during startup.");
     try {
-      vault = JSON.parse(await readFile(join(profile, "butler.json"), "utf8"));
+      vault = tauri
+        ? await readFile(join(profileRoot, "tauri-data", "vault.bin"))
+        : JSON.parse(await readFile(join(profile, "butler.json"), "utf8"));
       break;
     } catch {}
     await delay(500);
   }
-  assert.ok(vault?.vault, "Fresh profile was not initialized");
-  assert.deepEqual(Object.keys(vault), ["vault"]);
+  if (tauri) {
+    assert.ok(vault?.length > 13, "Fresh Tauri profile was not initialized");
+    assert.equal(vault.subarray(0, 13).toString("utf8"), "MISO-VAULT-1\n");
+  } else {
+    assert.ok(vault?.vault, "Fresh profile was not initialized");
+    assert.deepEqual(Object.keys(vault), ["vault"]);
+  }
   await delay(1500);
   assert.equal(exited, false, "Application failed after initialization");
   if (process.platform === "win32") {
@@ -66,7 +79,9 @@ try {
     assert.match(title, /Set up MISO/, "Fresh installation did not open setup");
   }
   console.log(
-    "Packaged release passed: fresh encrypted profile, setup window, and disabled NODE_OPTIONS injection.",
+    tauri
+      ? "Tauri release executable passed: fresh encrypted profile and setup window."
+      : "Packaged release passed: fresh encrypted profile, setup window, and disabled NODE_OPTIONS injection.",
   );
 } finally {
   if (!exited) child.kill();

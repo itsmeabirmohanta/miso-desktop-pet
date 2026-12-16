@@ -1,0 +1,157 @@
+name: Signed Tauri release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: signed-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 240
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/src-tauri/target
+      CARGO_TERM_COLOR: always
+      MISO_UPDATER_PUBLIC_KEY: ${{ vars.MISO_UPDATER_PUBLIC_KEY }}
+      BUTLER_PUBLIC_GOOGLE_CLIENT_ID: ${{ secrets.BUTLER_PUBLIC_GOOGLE_CLIENT_ID }}
+      BUTLER_PUBLIC_GOOGLE_CLIENT_SECRET: ${{ secrets.BUTLER_PUBLIC_GOOGLE_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Check release inputs
+        id: version
+        shell: pwsh
+        env:
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+          SIGNPATH_ORGANIZATION_ID: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          foreach ($name in @("MISO_UPDATER_PUBLIC_KEY", "TAURI_SIGNING_PRIVATE_KEY",
+              "SIGNPATH_API_TOKEN", "SIGNPATH_ORGANIZATION_ID",
+              "BUTLER_PUBLIC_GOOGLE_CLIENT_ID", "BUTLER_PUBLIC_GOOGLE_CLIENT_SECRET")) {
+            if ([string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($name))) {
+              throw "Configure $name before running a signed Tauri release"
+            }
+          }
+          $version = node -p "require('./package.json').version"
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "A stable release version is required" }
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") {
+            throw "The tag does not match package.json"
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+      - run: rustup toolchain install 1.94.0 --profile minimal
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run check
+      - run: npm run test:installer
+      - name: Test migration with an isolated Electron profile
+        shell: pwsh
+        run: |
+          $env:MISO_SYNTHETIC_PROFILE = Join-Path $env:RUNNER_TEMP 'miso-synthetic'
+          node scripts/make-synthetic-vault.mjs $env:MISO_SYNTHETIC_PROFILE
+          if ($LASTEXITCODE -ne 0) { throw "Synthetic profile generation failed" }
+          cargo +1.94.0 test --manifest-path src-tauri/Cargo.toml --locked -- --include-ignored
+      - name: Build unsigned Tauri application
+        shell: pwsh
+        env:
+          RUSTUP_TOOLCHAIN: 1.94.0
+        run: |
+          npm run build:release
+          if ($LASTEXITCODE -ne 0) { throw "Renderer build failed" }
+          npx --yes @tauri-apps/cli@2.13.1 build --no-bundle --ci -- --locked
+      - uses: actions/upload-artifact@v4
+        id: unsigned-app
+        with:
+          name: unsigned-app
+          path: ${{ env.CARGO_TARGET_DIR }}/release/MISO.exe
+          if-no-files-found: error
+      - name: Sign MISO.exe
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'miso-desktop-pet' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: app
+          github-artifact-id: ${{ steps.unsigned-app.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 7200
+          output-artifact-directory: signed-app
+          parameters: |
+            version: ${{ toJSON(steps.version.outputs.version) }}
+      - name: Bundle the signed application
+        shell: pwsh
+        env:
+          RUSTUP_TOOLCHAIN: 1.94.0
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $release = Join-Path $env:CARGO_TARGET_DIR 'release'
+          $app = Join-Path $release 'MISO.exe'
+          Copy-Item signed-app/MISO.exe $app -Force
+          $hash = (Get-FileHash $app).Hash
+          if ((Get-AuthenticodeSignature $app).Status -ne "Valid") { throw "Invalid app signature" }
+          npx --yes @tauri-apps/cli@2.13.1 bundle --bundles nsis --no-binary-patching --no-sign --ci
+          if ($LASTEXITCODE -ne 0) { throw "Tauri bundle failed" }
+          if ((Get-FileHash $app).Hash -ne $hash) { throw "Bundling changed the signed application" }
+          node scripts/verify-packaged.mjs --tauri --executable $app
+          if ($LASTEXITCODE -ne 0) { throw "Signed Tauri executable smoke check failed" }
+          New-Item release -ItemType Directory -Force | Out-Null
+          Copy-Item "$release/bundle/nsis/MISO_${env:VERSION}_x64-setup.exe" release/MISO-Setup.exe
+      - uses: actions/upload-artifact@v4
+        id: unsigned-installer
+        with:
+          name: unsigned-installer
+          path: release/MISO-Setup.exe
+          if-no-files-found: error
+      - name: Sign installer
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'miso-desktop-pet' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: installer
+          github-artifact-id: ${{ steps.unsigned-installer.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 7200
+          output-artifact-directory: signed-installer
+          parameters: |
+            version: ${{ toJSON(steps.version.outputs.version) }}
+      - name: Sign final bytes for Tauri and build both manifests
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          Copy-Item signed-installer/MISO-Setup.exe release/MISO-Setup.exe -Force
+          $signature = Get-AuthenticodeSignature release/MISO-Setup.exe
+          if ($signature.Status -ne "Valid") { throw "Invalid installer signature" }
+          $cn = $signature.SignerCertificate.GetNameInfo([System.Security.Cryptography.X509Certificates.X509NameType]::SimpleName, $false)
+          if ($cn -ne "SignPath Foundation") { throw "Installer publisher does not match the Electron update channel" }
+          npx --yes @tauri-apps/cli@2.13.1 signer sign --app-version $env:VERSION release/MISO-Setup.exe
+          if ($LASTEXITCODE -ne 0) { throw "Tauri installer signing failed" }
+          node scripts/refresh-update-manifest.mjs --tauri
+          if ($LASTEXITCODE -ne 0) { throw "Update manifests could not be generated" }
+          $hash = (Get-FileHash release/MISO-Setup.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  MISO-Setup.exe" | Set-Content release/MISO-Setup.exe.sha256 -Encoding ascii
+      - name: Draft GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          cp docs/USER-GUIDE.md release/USER-GUIDE.md
+          gh release create "v$VERSION" --draft --target "$GITHUB_SHA" --title "MISO $VERSION" \
+            --notes "Signed Windows release. Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org)." \
+            release/MISO-Setup.exe release/MISO-Setup.exe.blockmap release/MISO-Setup.exe.sha256 \
+            release/MISO-Setup.exe.sig release/latest.yml release/latest.json release/USER-GUIDE.md

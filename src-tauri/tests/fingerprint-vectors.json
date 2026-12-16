@@ -1,0 +1,66 @@
+[
+  {
+    "provider": "anthropic",
+    "model": "claude-sonnet-4-6",
+    "baseUrl": "https://api.anthropic.com/v1",
+    "keyRequired": true,
+    "key": "sk-ant-synthetic",
+    "fingerprint": "132751b7babbc0364f967671949411d51d5049c15cbe7960749b23e46676e8d9"
+  },
+  {
+    "provider": "openai",
+    "model": "gpt-5-mini",
+    "baseUrl": "https://API.OpenAI.com/v1/",
+    "keyRequired": true,
+    "key": "sk-proj-synthetic",
+    "fingerprint": "99839db32ba4df6582c029fd6abaf3d72f99c97fb395c9eb18d0281eb1f7baeb"
+  },
+  {
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "baseUrl": "https://generativelanguage.googleapis.com/v1beta",
+    "keyRequired": true,
+    "key": "AIzaSynthetic",
+    "fingerprint": "5ea79ee9a984f85721fe57a9806ef24cce1366fc8787014da8d6c46daf236756"
+  },
+  {
+    "provider": "ollama",
+    "model": "llama3.2",
+    "baseUrl": "http://localhost:11434/v1",
+    "keyRequired": false,
+    "key": null,
+    "fingerprint": "b0226df76fa9e1d5e6afa25952fab3d2d5fb7dead35e8c6133d3fb91212be845"
+  },
+  {
+    "provider": "compatible",
+    "model": "my-model",
+    "baseUrl": "https://example.com:443/api/v1",
+    "keyRequired": true,
+    "key": "kéy- ",
+    "fingerprint": "d4298e4a33401d4536ccaa671b1be02dd5c52d9cf5ef92fb5ecb6523e73342e9"
+  },
+  {
+    "provider": "openai",
+    "model": "",
+    "baseUrl": "https://api.openai.com/v1",
+    "keyRequired": true,
+    "key": "sk-x",
+    "fingerprint": ""
+  },
+  {
+    "provider": "openai",
+    "model": "gpt-5",
+    "baseUrl": "https://api.openai.com/v1",
+    "keyRequired": true,
+    "key": null,
+    "fingerprint": ""
+  },
+  {
+    "provider": "compatible",
+    "model": "m",
+    "baseUrl": "http://example.com/v1",
+    "keyRequired": false,
+    "key": null,
+    "fingerprint": ""
+  }
+]

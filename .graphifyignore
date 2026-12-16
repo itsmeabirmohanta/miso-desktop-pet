@@ -4,8 +4,12 @@ dist/
 release/
 artifacts/
 outputs/
+brag-output/
 coverage/
 graphify-out/
+src-tauri/target/
+src-tauri/gen/
+src-tauri/web/
 # Artwork and fonts are described by src/assets/README.md and docs/UI-BRANDING.md.
 *.png
 *.jpg

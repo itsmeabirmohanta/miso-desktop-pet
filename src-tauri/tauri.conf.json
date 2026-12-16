@@ -1,0 +1,44 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "MISO",
+  "version": "../package.json",
+  "identifier": "dev.butler.desktop",
+  "build": {
+    "frontendDist": "web"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [],
+    "security": {
+      "csp": null
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "",
+      "requireSignedVersion": true
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "publisher": "MISO",
+    "shortDescription": "MISO - Your Little Butler",
+    "icon": [
+      "../src/assets/branding/icon.ico",
+      "../src/assets/branding/icon.png"
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "both",
+        "installerIcon": "../src/assets/branding/icon.ico",
+        "headerImage": "../resources/installer/header.bmp",
+        "sidebarImage": "../resources/installer/sidebar.bmp",
+        "installerHooks": "windows/hooks.nsh"
+      }
+    }
+  },
+  "mainBinaryName": "MISO"
+}

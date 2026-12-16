@@ -72,6 +72,116 @@ const scenarios = [
     machine: 0,
   },
 ];
+const handoffScenarios = [
+  { name: "fresh" },
+  { name: "same-directory", registered: true, sameDirectory: true },
+  { name: "changed-directory", registered: true },
+  { name: "uninstall-registration-only", registered: true, omitLocation: true },
+  { name: "failed-removal", registered: true, exitCode: 1 },
+  { name: "reboot-required", registered: true, exitCode: 3010 },
+  { name: "missing-uninstaller", registered: true, missing: true },
+  { name: "elevated-per-user", registered: true, elevated: true },
+];
+
+async function compileFixture(source, definitions) {
+  const result = await run(
+    compiler.path,
+    [
+      "/V2",
+      ...Object.entries(definitions).map(([key, value]) => `/D${key}=${value}`),
+      resolve("tests/installer", source),
+    ],
+    { ...process.env, ...compiler.env },
+  );
+  assert.equal(result.code, 0, result.output);
+}
+
+async function testTauriHandoff(scenario) {
+  const directory = join(root, `tauri ${scenario.name}`);
+  const oldDirectory = join(directory, "Old MISO");
+  const newDirectory = scenario.sameDirectory
+    ? oldDirectory
+    : join(directory, "New MISO");
+  const oldUninstaller = join(oldDirectory, "Uninstall MISO.exe");
+  const profile = join(directory, "butler.json");
+  const oldApp = join(oldDirectory, "old-app.txt");
+  const installedApp = join(newDirectory, "new-app.txt");
+  const payload = join(directory, "payload.txt");
+  const invocation = join(directory, "invocation.txt");
+  const exe = join(directory, "handoff.exe");
+  const key = `${testRegistryKey}\\${scenario.name}`;
+  const profileContents = '{"synthetic":"saved-account-settings"}';
+  await mkdir(directory);
+  await writeFile(profile, profileContents);
+  await writeFile(payload, "new-version");
+  if (scenario.registered) {
+    await mkdir(oldDirectory);
+    await writeFile(oldApp, "old-version");
+    if (!scenario.missing) {
+      await compileFixture("old-uninstaller.nsi", {
+        OLD_UNINSTALLER: oldUninstaller,
+        OLD_DIRECTORY: oldDirectory,
+        TEST_REGISTRY_KEY: key,
+        TAURI_HANDOFF: "/currentuser",
+        INVOCATION_MARKER: invocation,
+        UNINSTALL_RESULT: scenario.exitCode ?? 0,
+      });
+    }
+    const registration = [
+      ["Uninstall", "UninstallString", `"${oldUninstaller}" /currentuser`],
+    ];
+    if (!scenario.omitLocation)
+      registration.push(["Install", "InstallLocation", oldDirectory]);
+    for (const [subkey, name, value] of registration) {
+      const result = await run("reg.exe", [
+        "add",
+        `HKCU\\${key}\\${subkey}`,
+        "/v",
+        name,
+        "/d",
+        value,
+        "/f",
+        "/reg:64",
+      ]);
+      assert.equal(result.code, 0, result.output);
+    }
+  }
+  await compileFixture("tauri-handoff.nsi", {
+    TEST_EXE: exe,
+    TEST_REGISTRY_KEY: key,
+    NEW_DIRECTORY: newDirectory,
+    NEW_APP_FILE: payload,
+    HOOKS_FILE: resolve("src-tauri/windows/hooks.nsh"),
+    MISO_FIXTURE_ADMIN: scenario.elevated ? 1 : 0,
+  });
+  const failed = Boolean(
+    scenario.exitCode || scenario.missing || scenario.elevated,
+  );
+  const result = await run(exe, ["/S"]);
+  assert.equal(result.code, failed ? 2 : 0, scenario.name);
+  assert.equal(await readFile(profile, "utf8"), profileContents);
+  if (scenario.elevated) await assert.rejects(access(invocation));
+  else if (scenario.registered && !scenario.missing)
+    assert.match(await readFile(invocation, "utf8"), /\/KEEP_APP_DATA/);
+  if (failed) {
+    await assert.rejects(access(installedApp));
+    assert.equal(await readFile(oldApp, "utf8"), "old-version");
+  } else {
+    assert.equal(await readFile(installedApp, "utf8"), "new-version");
+    await assert.rejects(access(oldApp));
+    await assert.rejects(access(oldUninstaller));
+  }
+  const registration = await run("reg.exe", [
+    "query",
+    `HKCU\\${key}\\Uninstall`,
+    "/v",
+    "UninstallString",
+    "/reg:64",
+  ]);
+  assert.equal(registration.code, failed ? 0 : 1, registration.output);
+  console.log(`PASS Tauri handoff ${scenario.name}`);
+}
+
 try {
   for (const scenario of scenarios) {
     const exe = join(root, `${scenario.name}.exe`);
@@ -176,8 +286,9 @@ try {
       `PASS ${name}: previous files and registration removed; saved profile preserved`,
     );
   }
+  for (const scenario of handoffScenarios) await testTauriHandoff(scenario);
   console.log(
-    `${scenarios.length + 2} compiled NSIS scenarios passed; production app registrations and user profiles were untouched.`,
+    `${scenarios.length + 2 + handoffScenarios.length} compiled NSIS scenarios passed; production app registrations and user profiles were untouched.`,
   );
 } finally {
   // Only this run's generated test namespace is eligible for registry cleanup.

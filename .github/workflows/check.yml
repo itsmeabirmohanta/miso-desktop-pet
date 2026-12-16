@@ -28,6 +28,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      - name: Test Rust and Electron profile migration
+        shell: pwsh
+        run: |
+          rustup toolchain install 1.94.0 --profile minimal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:MISO_SYNTHETIC_PROFILE = Join-Path $env:RUNNER_TEMP 'miso-synthetic'
+          node scripts/make-synthetic-vault.mjs $env:MISO_SYNTHETIC_PROFILE
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo +1.94.0 test --manifest-path src-tauri/Cargo.toml --locked -- --include-ignored
       - run: npm run smoke
       - run: npm run dist
         env:
