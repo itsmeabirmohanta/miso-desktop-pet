@@ -71,7 +71,7 @@ Use a full rebuild after removals/renames or major refactors, and verify that lo
 
 ## Windows branding and installer
 
-`APP_ID` in `src/shared/brand.ts`, the main process, taskbar window properties, and installed shortcuts share the stable ID `dev.butler.desktop`. Windows Shell uses the packaged `MISO.exe` icon, because it cannot open an icon inside `app.asar`. Development launches still execute Electron's development binary.
+`APP_ID` in `src/shared/brand.ts`, the main process, taskbar window properties, and installed shortcuts share the stable ID `dev.butler.desktop`. Windows Shell uses the packaged `MISO.exe` icon. The default `npm start` runs the Rust/Tauri app from `src-tauri/Cargo.toml`. The `npm run start:electron` compatibility command uses `scripts/start.mjs` to launch Electron's development binary.
 
 `resources/installer/` contains the wizard bitmaps and regeneration instructions; `scripts/prepare-installer.ps1` composes them from the existing artwork. NSIS page copy lives in `scripts/installer.nsh`. The release audit inspects actual PE product metadata and embedded icon bytes. `MISO_RELEASE_DIR` lets the audit and packaged startup checks target a build outside the default `release/` directory, including an output directory outside OneDrive when synchronization locks ASAR files.
 

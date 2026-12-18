@@ -3,20 +3,20 @@
   <img src="src/assets/Miso-github-banner.jpg" alt="MISO — Your Little Butler, a desktop pet reminder companion" width="960">
   <p><strong>A little company on your desktop. A little help remembering what matters.</strong></p>
   <p>
-    <a href="https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/latest"><img src="https://img.shields.io/badge/release-v1.0.12-FFC857?style=flat-square&amp;labelColor=1E1E2E" alt="Release v1.0.12"></a>
+    <a href="https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/tag/v1.0.13-preview.1"><img src="https://img.shields.io/badge/preview-v1.0.13-FFC857?style=flat-square&amp;labelColor=1E1E2E" alt="MISO 1.0.13 Windows preview"></a>
     <a href="https://github.com/itsmeabirmohanta/miso-desktop-pet/actions/workflows/check.yml"><img src="https://github.com/itsmeabirmohanta/miso-desktop-pet/actions/workflows/check.yml/badge.svg" alt="Build and verification status"></a>
     <img src="https://img.shields.io/badge/platform-Windows_x64-7ED389?style=flat-square&amp;labelColor=1E1E2E" alt="Windows x64">
     <img src="https://img.shields.io/badge/desktop_core-Rust_%2B_Tauri_2-E07A5F?style=flat-square&amp;labelColor=1E1E2E" alt="Rust and Tauri 2 desktop core">
     <img src="https://img.shields.io/badge/AI-optional-FFC857?style=flat-square&amp;labelColor=1E1E2E" alt="AI is optional">
   </p>
   <p>
-    <a href="https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/latest/download/MISO-Setup.exe"><strong>Download for Windows</strong></a>
+    <a href="https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/download/v1.0.13-preview.1/MISO-Setup.exe"><strong>Download for Windows (Rust/Tauri preview)</strong></a>
     &nbsp; · &nbsp;
-    <a href="https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/tag/v1.0.13-preview.1">Rust/Tauri preview</a>
+    <a href="https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/latest">Stable release</a>
     &nbsp; · &nbsp;
     <a href="https://miso.abirmahanta.in/">Official website</a>
     &nbsp; · &nbsp;
-    <a href="https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/latest">Release notes</a>
+    <a href="https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/tag/v1.0.13-preview.1">Preview notes</a>
     &nbsp; · &nbsp;
     <a href="docs/USER-GUIDE.md">User guide</a>
   </p>
@@ -58,7 +58,7 @@ Optional AI setup accepts your provider key and can discover and verify a model 
 
 ## Start in three steps
 
-1. **Install:** download [MISO-Setup.exe](https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/latest/download/MISO-Setup.exe), run it, and leave **Launch MISO** checked on the finish page, or open **MISO** later from Start. Node.js is not needed.
+1. **Install:** download the [Rust/Tauri MISO-Setup.exe](https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/download/v1.0.13-preview.1/MISO-Setup.exe), run it, and leave the launch option checked on the finish page, or open **MISO** later from Start.
 2. **Connect:** sign in to your own Google account in your browser. Add more accounts and select your calendars in Settings.
 3. **Ask:** click the cat or press **Ctrl+Alt+B** to add a reminder, task, important date, or view your calendar. Change the shortcut in Settings.
 
@@ -72,7 +72,7 @@ Optional AI setup accepts your provider key and can discover and verify a model 
 
 **Distribution status:** Windows x64 is the verified installer target. The current installer is unsigned and may show a Windows reputation warning. The publisher-configured release includes default Google sign-in configuration; Google's consent warning remains until the OAuth project completes the required verification. Download availability and Google approval are separate. See the [installation and troubleshooting guide](docs/USER-GUIDE.md).
 
-For a checksum, download [MISO-Setup.exe.sha256](https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/latest/download/MISO-Setup.exe.sha256) from the release. Share the original installer; each user connects their own accounts. The public GitHub release includes the installer, checksum, and installation guide.
+The [preview checksum](https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/download/v1.0.13-preview.1/MISO-Setup.exe.sha256) verifies the installer download. Each user connects their own accounts after installing.
 
 ## Your data
 
@@ -89,14 +89,17 @@ OS encryption does not protect an unlocked device from malware running as its us
 <details>
 <summary><strong>Run from source</strong></summary>
 
-Use Node.js **22.12 or newer**, npm, and a desktop session.
+On Windows, use Node.js **22.12 or newer**, npm, rustup, the MSVC build tools, and WebView2. Quit any running MISO instance before starting a development session.
 
 ```sh
 git clone https://github.com/itsmeabirmohanta/miso-desktop-pet.git
 cd miso-desktop-pet
 npm ci
+rustup toolchain install 1.94.0 --profile minimal
 npm start
 ```
+
+`npm start` launches the Rust/Tauri development build with its own profile. Use `npm run start:electron` to run the Electron compatibility build.
 
 Source builds need a Google **Desktop app** OAuth client with Calendar API enabled. Enter it under **Setup / credentials → Advanced developer configuration**, or set `BUTLER_GOOGLE_CLIENT_ID` and `BUTLER_GOOGLE_CLIENT_SECRET` in your shell. Scripts do not automatically load `.env` files. [.env.example](.env.example) contains empty variable examples.
 
@@ -111,12 +114,12 @@ Development configuration is not automatically embedded in a release. Connected 
 npm run check             # TypeScript, offline tests, development build
 npm run smoke             # Electron workflows with isolated synthetic accounts
 npm run format:check
-npm run dist              # Clean release build, installer, and release audits
-npm run smoke:packaged    # Windows archive/fuse audit and fresh-profile startup
+npm run dist              # Electron compatibility installer and release audits
+npm run smoke:packaged    # Electron archive/fuse audit and fresh-profile startup
 node scripts/verify-packaged.mjs --safe-mode
 ```
 
-Installers are generated as `release/MISO-Setup.exe`, alongside a SHA-256 checksum and the `latest.yml`/`.blockmap` update assets. Installed copies prompt users when a newer GitHub release is published; see [Publishing a release with in-app updates](docs/SECURITY-AND-SHIPPING.md#publishing-a-release-with-in-app-updates). macOS/Linux packaging targets exist but have not been verified here. CI uploads Windows build artifacts; it does not automatically publish a GitHub release.
+The [Rust/Tauri packaging instructions](docs/RUST-PORT.md#building-and-signing-the-windows-bridge) cover building the Windows preview installer. The Electron compatibility commands above generate `release/MISO-Setup.exe` with a checksum and the `latest.yml`/`.blockmap` update assets. See [Publishing a release with in-app updates](docs/SECURITY-AND-SHIPPING.md#publishing-a-release-with-in-app-updates) for signed releases.
 
 For a configured publisher build, supply `BUTLER_PUBLIC_GOOGLE_CLIENT_ID` and `BUTLER_PUBLIC_GOOGLE_CLIENT_SECRET`. To explicitly reuse the Desktop app configuration saved in your local MISO profile, run `npm run dist:configured`. This exports only the app's OAuth client configuration into the build environment; account tokens, AI keys, and calendar data are excluded.
 
@@ -153,7 +156,7 @@ Each pose uses the same `mascot` base name. Build-time priority is WebP, PNG, GI
 | For users                                                                              | For contributors                           |
 | -------------------------------------------------------------------------------------- | ------------------------------------------ |
 | [Installation and troubleshooting](docs/USER-GUIDE.md)                                 | [Contributing](CONTRIBUTING.md)            |
-| [Latest release](https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/latest) | [Artwork guide](src/assets/README.md)      |
+| [Stable release](https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/latest) | [Artwork guide](src/assets/README.md)      |
 | [Privacy and security](docs/SECURITY-AND-SHIPPING.md)                                  | [Optimization notes](docs/OPTIMIZATION.md) |
 | [Security reporting](SECURITY.md)                                                      | [Brand styling](docs/UI-BRANDING.md)       |
 
@@ -172,6 +175,6 @@ Only MISO's own binaries built from this repository are signed. Signed releases 
 
 ## Help MISO reach more desktops
 
-Save the repository with a star, watch releases for updates, or share the [Windows download](https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/latest/download/MISO-Setup.exe) with someone who would enjoy a desktop companion. Have a question or an idea? Join [Discussions](https://github.com/itsmeabirmohanta/miso-desktop-pet/discussions). Report reproducible bugs and request features through the [issue forms](https://github.com/itsmeabirmohanta/miso-desktop-pet/issues/new/choose).
+Save the repository with a star, watch releases for updates, or share the [Windows preview](https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/tag/v1.0.13-preview.1) with someone who would enjoy a desktop companion. Have a question or an idea? Join [Discussions](https://github.com/itsmeabirmohanta/miso-desktop-pet/discussions). Report reproducible bugs and request features through the [issue forms](https://github.com/itsmeabirmohanta/miso-desktop-pet/issues/new/choose).
 
 See [shareable links and a short product introduction](docs/SHARING.md).
