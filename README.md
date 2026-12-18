@@ -12,6 +12,8 @@
   <p>
     <a href="https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/latest/download/MISO-Setup.exe"><strong>Download for Windows</strong></a>
     &nbsp; · &nbsp;
+    <a href="https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/tag/v1.0.13-preview.1">Rust/Tauri preview</a>
+    &nbsp; · &nbsp;
     <a href="https://miso.abirmahanta.in/">Official website</a>
     &nbsp; · &nbsp;
     <a href="https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/latest">Release notes</a>
@@ -26,7 +28,7 @@ MISO is a small, draggable desktop cat that helps you keep up with Google Calend
 
 ## Rebuilt with a new Rust core
 
-MISO 1.0.13 runs on Rust and Tauri 2 on Windows x64. It keeps the familiar TypeScript interface and can migrate your existing encrypted MISO profile. This build also corrects pet placement on monitors with different display scales. See the [Rust and Tauri port checklist](docs/RUST-PORT.md) for build instructions and verification status.
+The [MISO 1.0.13 Windows preview](https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/tag/v1.0.13-preview.1) uses Rust 1.94 and Tauri 2.13.1 on Windows x64. It keeps the familiar TypeScript interface, can migrate your existing encrypted MISO profile, and corrects pet placement on monitors with different display scales. The preview is unsigned and installed manually. MISO 1.0.12 remains the latest stable release. See the [Rust and Tauri port checklist](docs/RUST-PORT.md) for build instructions and verification status.
 
 Visit **[miso.abirmahanta.in](https://miso.abirmahanta.in/)** for the product overview, [privacy policy](https://miso.abirmahanta.in/privacy-policy), and [terms of service](https://miso.abirmahanta.in/terms-of-service). The same links are available from MISO's setup, settings, and tray menu and open in your browser.
 
