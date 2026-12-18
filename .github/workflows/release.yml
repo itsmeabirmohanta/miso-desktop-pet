@@ -1,10 +1,8 @@
 name: Signed release
 # Builds, signs (SignPath Foundation), verifies and drafts a GitHub release.
-# Push a tag v<package.json version>, or run manually, then approve the two
-# signing requests in SignPath. Review the draft release and publish it.
+# Run this legacy Electron workflow manually, then approve both signing
+# requests in SignPath. Rust/Tauri releases use release-tauri.yml.
 on:
-  push:
-    tags: ["v*"]
   workflow_dispatch:
 permissions:
   contents: write

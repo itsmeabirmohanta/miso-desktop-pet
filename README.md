@@ -6,6 +6,7 @@
     <a href="https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/latest"><img src="https://img.shields.io/badge/release-v1.0.12-FFC857?style=flat-square&amp;labelColor=1E1E2E" alt="Release v1.0.12"></a>
     <a href="https://github.com/itsmeabirmohanta/miso-desktop-pet/actions/workflows/check.yml"><img src="https://github.com/itsmeabirmohanta/miso-desktop-pet/actions/workflows/check.yml/badge.svg" alt="Build and verification status"></a>
     <img src="https://img.shields.io/badge/platform-Windows_x64-7ED389?style=flat-square&amp;labelColor=1E1E2E" alt="Windows x64">
+    <img src="https://img.shields.io/badge/desktop_core-Rust_%2B_Tauri_2-E07A5F?style=flat-square&amp;labelColor=1E1E2E" alt="Rust and Tauri 2 desktop core">
     <img src="https://img.shields.io/badge/AI-optional-FFC857?style=flat-square&amp;labelColor=1E1E2E" alt="AI is optional">
   </p>
   <p>
@@ -22,6 +23,10 @@
 ---
 
 MISO is a small, draggable desktop cat that helps you keep up with Google Calendar meetings, tasks, reminders, and important dates. Click your companion, answer a few short prompts, and get back to your day. Calendar features work with **AI switched off** and require no AI key.
+
+## Rebuilt with a new Rust core
+
+MISO 1.0.13 runs on Rust and Tauri 2 on Windows x64. It keeps the familiar TypeScript interface and can migrate your existing encrypted MISO profile. This build also corrects pet placement on monitors with different display scales. See the [Rust and Tauri port checklist](docs/RUST-PORT.md) for build instructions and verification status.
 
 Visit **[miso.abirmahanta.in](https://miso.abirmahanta.in/)** for the product overview, [privacy policy](https://miso.abirmahanta.in/privacy-policy), and [terms of service](https://miso.abirmahanta.in/terms-of-service). The same links are available from MISO's setup, settings, and tray menu and open in your browser.
 

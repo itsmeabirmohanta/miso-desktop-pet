@@ -1,6 +1,6 @@
 # Rust (Tauri 2) port: plan and checklist
 
-Branch: `feat/tauri-port`. The Rust desktop app and synthetic migration are implemented. Phase 7 is in progress. Publication and Electron removal are gated on the remaining checks below.
+The Rust/Tauri implementation is maintained alongside the Electron build. Phase 7 tracks the remaining checks for a signed release and automatic migration.
 
 ## Goal
 
@@ -137,7 +137,9 @@ Use Node 22.12 or newer and a Rust 1.94 or newer toolchain. From the repository 
 
 The owner generates the updater key pair with `npx --yes @tauri-apps/cli@2.13.1 signer generate --write-keys <path-outside-repo>` and retains the private backup. Set the repository variable `MISO_UPDATER_PUBLIC_KEY` to the contents of the generated public key. Set `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` as GitHub Actions secrets for the Tauri workflow. The private key belongs in the signing environment. The build embeds only the public key.
 
-Once the remaining Phase 7 checks pass, dispatch **Signed Tauri release** on the release revision. The workflow uses the existing SignPath project, its `app` and `installer` artifact configurations, and the public Google OAuth release inputs. After the two SignPath approvals, review the draft and verify both update paths in disposable Windows installations. Use a version newer than all installed release candidates being tested. Publish the reviewed draft once the acceptance checks pass.
+To build a manual-install preview, dispatch **Tauri release** with the preview option enabled. The workflow checks startup with an isolated profile and uploads the installer and checksum. The preview uses the publisher's Google Desktop OAuth configuration.
+
+Once the remaining Phase 7 checks pass, dispatch **Tauri release** with the preview option turned off. The workflow uses the existing SignPath project, its `app` and `installer` artifact configurations, and the public Google OAuth release inputs. After the two SignPath approvals, review the draft and verify both update paths in disposable Windows installations. Use a version newer than all installed release candidates being tested. Publish the reviewed draft once the acceptance checks pass.
 
 ## Log
 

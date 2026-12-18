@@ -137,47 +137,53 @@ impl Desktop {
         *self.anchor.lock().unwrap()
     }
 
-    /// The work area (logical pixels) of the display nearest a point.
-    fn work_area(&self, p: Point) -> Area {
+    /// The logical work area and scale of the display nearest a point.
+    fn work_area(&self, p: Point) -> (Area, f64) {
         let monitors = self.handle.available_monitors().unwrap_or_default();
-        let areas: Vec<Area> = monitors
-            .iter()
-            .map(|m| {
-                let s = m.scale_factor();
-                let r = m.work_area();
-                Area {
-                    x: f64::from(r.position.x) / s,
-                    y: f64::from(r.position.y) / s,
-                    width: f64::from(r.size.width) / s,
-                    height: f64::from(r.size.height) / s,
-                }
-            })
-            .collect();
         let distance = |a: &Area| {
             let dx = (a.x - p.x).max(0.0).max(p.x - (a.x + a.width));
             let dy = (a.y - p.y).max(0.0).max(p.y - (a.y + a.height));
             dx * dx + dy * dy
         };
-        areas
-            .into_iter()
-            .min_by(|a, b| distance(a).total_cmp(&distance(b)))
-            .unwrap_or(Area {
-                x: 0.0,
-                y: 0.0,
-                width: 1280.0,
-                height: 720.0,
+        monitors
+            .iter()
+            .map(|m| {
+                let scale = m.scale_factor();
+                let r = m.work_area();
+                (
+                    Area {
+                        x: f64::from(r.position.x) / scale,
+                        y: f64::from(r.position.y) / scale,
+                        width: f64::from(r.size.width) / scale,
+                        height: f64::from(r.size.height) / scale,
+                    },
+                    scale,
+                )
             })
+            .min_by(|(a, _), (b, _)| distance(a).total_cmp(&distance(b)))
+            .unwrap_or((
+                Area {
+                    x: 0.0,
+                    y: 0.0,
+                    width: 1280.0,
+                    height: 720.0,
+                },
+                1.0,
+            ))
     }
 
     /// `placePet`: clamp the cat to its display, move the window, announce the layout.
     pub fn place(&self, x: f64, y: f64) {
-        let placed = pet_placement(x, y, self.work_area(Point { x, y }));
+        let (area, scale) = self.work_area(Point { x, y });
+        let placed = pet_placement(x, y, area);
         *self.anchor.lock().unwrap() = placed.anchor;
         if let Some(app) = self.app() {
             *app.pet_layout.lock().unwrap() = Some(placed.layout.clone());
         }
         if let Some(w) = self.window(pet::LABEL) {
-            let _ = w.set_position(LogicalPosition::new(placed.window.x, placed.window.y));
+            // The window may still be using the previous monitor's DPI.
+            let position = LogicalPosition::new(placed.window.x, placed.window.y);
+            let _ = w.set_position(position.to_physical::<i32>(scale));
         }
         self.send(pet::LABEL, "pet-layout", placed.layout);
     }
@@ -185,7 +191,7 @@ impl Desktop {
     /// Electron `recoverPetPlacement` when the cat's display went away.
     pub fn recover_if_offscreen(&self) {
         let a = self.anchor();
-        let area = self.work_area(a);
+        let (area, _) = self.work_area(a);
         let inside = a.x >= area.x
             && a.x <= area.x + area.width
             && a.y >= area.y
@@ -626,13 +632,15 @@ impl Effects for Desktop {
         let anchor = self.anchor();
         *home = Some(anchor);
         drop(home);
-        let placement = workflow_placement(self.work_area(anchor));
+        let (area, scale) = self.work_area(anchor);
+        let placement = workflow_placement(area);
         if let Some(app) = self.app() {
             *app.pet_layout.lock().unwrap() = Some(placement.layout.clone());
         }
         if let Some(w) = self.window(pet::LABEL) {
             let _ = w.set_size(LogicalSize::new(pet::WIDTH, placement.height));
-            let _ = w.set_position(LogicalPosition::new(placement.window.x, placement.window.y));
+            let position = LogicalPosition::new(placement.window.x, placement.window.y);
+            let _ = w.set_position(position.to_physical::<i32>(scale));
             let _ = w.set_focus();
             let _ = w.set_ignore_cursor_events(false);
         }

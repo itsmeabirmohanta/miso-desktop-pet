@@ -1,7 +1,12 @@
-name: Signed Tauri release
+name: Tauri release
 
 on:
   workflow_dispatch:
+    inputs:
+      preview:
+        description: Build an unsigned Windows preview artifact
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -12,7 +17,51 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  preview:
+    if: inputs.preview
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/src-tauri/target
+      RUSTUP_TOOLCHAIN: 1.94.0
+      BUTLER_PUBLIC_GOOGLE_CLIENT_ID: ${{ secrets.BUTLER_PUBLIC_GOOGLE_CLIENT_ID }}
+      BUTLER_PUBLIC_GOOGLE_CLIENT_SECRET: ${{ secrets.BUTLER_PUBLIC_GOOGLE_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: rustup toolchain install 1.94.0 --profile minimal
+      - run: npm ci
+      - name: Package and smoke-test the Windows preview
+        shell: pwsh
+        run: |
+          if (-not $env:BUTLER_PUBLIC_GOOGLE_CLIENT_ID -or -not $env:BUTLER_PUBLIC_GOOGLE_CLIENT_SECRET) {
+            throw "The Windows preview requires the publisher Google Desktop OAuth configuration."
+          }
+          npm run build:release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npx --yes @tauri-apps/cli@2.13.1 build --bundles nsis --no-sign --ci -- --locked
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $version = node -p "require('./package.json').version"
+          $release = Join-Path $env:CARGO_TARGET_DIR 'release'
+          node scripts/verify-packaged.mjs --tauri --executable "$release/MISO.exe"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item release -ItemType Directory -Force | Out-Null
+          Copy-Item "$release/bundle/nsis/MISO_${version}_x64-setup.exe" release/MISO-Setup.exe
+          $hash = (Get-FileHash release/MISO-Setup.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  MISO-Setup.exe" | Set-Content release/MISO-Setup.exe.sha256 -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MISO-Rust-Windows-preview
+          path: |
+            release/MISO-Setup.exe
+            release/MISO-Setup.exe.sha256
+          if-no-files-found: error
   release:
+    if: ${{ !inputs.preview }}
     runs-on: windows-latest
     timeout-minutes: 240
     env:
