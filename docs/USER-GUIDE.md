@@ -1,5 +1,11 @@
 # Installing MISO
 
+## What's new in Rust/Tauri 1.0.13
+
+The current Windows x64 release uses Rust and Tauri 2 with the familiar MISO interface. It can import an existing encrypted Windows profile and corrects a placement issue on displays with different scaling. Check Settings for **Rebuilt with a new Rust core.** The [release notes](https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/latest) include the known pet-window rendering issue.
+
+## Setup
+
 1. Install [MISO for Windows x64](https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/latest/download/MISO-Setup.exe), then open **MISO** from Start. The Rust/Tauri installer is unsigned and updates are installed manually. [MISO 1.0.12](https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/tag/v1.0.12) is available as the previous Electron release.
 2. On first launch, choose **Start onboarding** on the welcome screen and sign in with Google. Google sign-in is required. The **Enable AI Assistant** checkbox is optional; it enables natural-language events and reminders after configuration.
 3. After the Google sign-in success screen, choose **Yes, enable AI** or **No, thanks**. Yes opens AI setup: choose a provider, paste its API key, leave **Automatic (recommended)** selected, and choose **Save & test AI**. MISO discovers available text models and tests a suitable model before saving. You can also continue without AI. No goes directly to calendar sync. Manual calendar features never require an AI key.
@@ -39,13 +45,13 @@ If sign-in fails after returning from Google, share the displayed stage and `GOO
 
 ## Reinstalling and upgrading
 
-MISO checks for new releases shortly after it starts and every few hours. When one is available, MISO asks whether to download it; when the download finishes, choose **Restart now** to install it, or **Later** to install it the next time you quit MISO. Use **Check for updates…** in the tray menu to check at any time. If MISO is installed for the whole computer, Windows asks for administrator approval during the update. Versions released before automatic updates (1.0.12 and earlier) must install the new version manually once.
+Download the current [Windows installer](https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/latest/download/MISO-Setup.exe) and run it to upgrade. MISO 1.0.13 uses manual installation, including when moving from Electron.
 
-Run the new installer to replace a registered MISO installation. The installer keeps the same installation ID across releases, removes the previous version before copying the new files, and refreshes its desktop and Start menu shortcuts. This also works when choosing a different installation directory. Versions from this project's earlier Butler branding are replaced when they use the same installation ID.
+- For an existing all-users installation, choose the all-users option and approve the Windows administrator prompt.
+- If elevated setup detects an old per-user Electron install, remove that install from Windows Settings while keeping saved app data, then rerun setup.
+- If the previous uninstaller is missing or fails, repair or remove the old installation before retrying.
 
-If MISO is already installed for the whole computer, setup keeps that installation scope and requests Windows administrator approval when needed. It also removes a registered MISO copy for the current Windows user, preventing those two installation scopes from leaving duplicate copies. On a computer without a machine-wide copy, a per-user installation remains available.
-
-Saved accounts, encrypted settings, and calendar data are preserved. If the old uninstaller is missing or fails, setup stops and asks you to repair/remove the old installation through Windows Settings before trying again. Setup does not search other users' private profiles or delete portable copies, source checkouts, downloaded installers, or unrelated desktop files.
+On first launch under the same Windows user, MISO can read the old Electron vault and create a separate encrypted Rust vault. Keep your original profile until you have checked your accounts and settings in the new build.
 
 ## Your data and sharing
 
@@ -69,4 +75,4 @@ The installer finish page offers to launch MISO. On the previous Electron releas
 
 On the previous Electron release, the startup dialog for `VAULT_UNREADABLE` offers **Start separate profile**. The **MISO (Recovery Profile)** shortcut does the same thing. It keeps the original encrypted data and opens fresh setup in `%APPDATA%\miso-recovery`. Once this profile starts successfully, normal launches use it too. To return to the original profile, close MISO and remove only the `%APPDATA%\miso-recovery-selected` marker file.
 
-Startup failures display a support code and save `startup-status.json` under `%APPDATA%\butler-desktop`. This file contains only the version, platform, architecture, startup phase and support code. Share this file rather than keys, calendar data or the full profile. Never copy another user's app-data folder to a new laptop. A protected profile that cannot be decrypted is retained, not automatically erased.
+Startup failures display a support code and save `startup-status.json` under `%APPDATA%\dev.butler.desktop` on Rust/Tauri. The Electron build uses its legacy profile folder, normally `%APPDATA%\butler-desktop`. Share the support code or diagnostic file for troubleshooting and keep keys, calendar data, and full profiles private. MISO preserves an encrypted profile when decryption fails.

@@ -20,3 +20,7 @@ Locally bundled Baloo 2 supplies rounded headings and Inter supplies functional 
 The existing spacing, grids, control dimensions and popup positioning are retained. Controls share hover, keyboard focus, pressed and disabled states. Floating surfaces use soft charcoal shadows; backgrounds are flat rather than glossy. Reminder emphasis runs briefly, and the existing reduced-motion setting disables mascot animation.
 
 Builds must include both font files and their licenses. Release audits allow only the named fonts and licenses, excluding authoring documentation from the installed app.
+
+## Rust/Tauri 1.0.13 visual checks
+
+The TypeScript renderer, mascot assets, and visual tokens are shared across Rust/Tauri and Electron. The Rust Settings header adds **Rebuilt with a new Rust core.** During Windows acceptance, check that the pet paints directly on the desktop, keeps its transparent background, and stays reachable across monitors with different scaling. A visible native window alone does not confirm the intended pet appearance. See [the Windows checklist](MANUAL_TESTS.md#rusttauri-1013-on-windows).

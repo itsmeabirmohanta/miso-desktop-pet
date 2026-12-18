@@ -1,5 +1,9 @@
 # MISO typography
 
+## Rust/Tauri 1.0.13
+
+The Rust release keeps the shared renderer's bundled Baloo 2 and Inter files. When changing fonts, check onboarding, Settings, and the pet popup in the packaged Windows app, including text wrapping at higher display scales.
+
 MISO bundles these variable fonts locally. The interface never requests fonts from a remote service.
 
 - **Baloo 2**: headings and the mascot's quick-entry prompts, weights 400–800. [Official Google Fonts source](https://github.com/google/fonts/tree/main/ofl/baloo2).

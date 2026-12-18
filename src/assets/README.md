@@ -40,7 +40,11 @@ The current placeholder poses mostly reuse the original cat; they establish file
 ## Use your replacements
 
 1. Add or replace the named files above.
-2. Run `npm start` to rebuild and preview, or `npm run dist` to produce the MISO installer.
+2. Run `npm start` to rebuild and preview in Rust/Tauri. Use the [Windows packaging instructions](../../docs/RUST-PORT.md#building-and-signing-the-windows-bridge) for the current installer.
 3. `manifest.json` is generated automatically; do not edit it manually.
 
 README files, design source files, and arbitrary credential JSON files are excluded from built assets. Keep private photos, account data, credentials, and personal files outside this folder. Artwork used by the app is public in the installer.
+
+## Rust/Tauri 1.0.13 artwork checks
+
+The Rust build stages the shared renderer and its public assets from `dist`. Keep the same mascot canvas, scale, and transparent background across poses. Verify the pet in the running Windows app at multiple display scales and check the real desktop behind its transparent areas. [Visual styling and acceptance](../../docs/UI-BRANDING.md#rusttauri-1013-visual-checks).

@@ -24,9 +24,13 @@
 
 MISO is a small, draggable desktop cat that helps you keep up with Google Calendar meetings, tasks, reminders, and important dates. Click your companion, answer a few short prompts, and get back to your day. Calendar features work with **AI switched off** and require no AI key.
 
-## Rebuilt with a new Rust core
+## MISO 1.0.13 · Rust and Tauri
 
 [MISO 1.0.13](https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/tag/v1.0.13-preview.1) is the stable Rust/Tauri release for Windows x64. It uses Rust 1.94 and Tauri 2.13.1, can migrate your existing encrypted MISO profile, and corrects pet placement on monitors with different display scales. The installer is unsigned and updates are installed manually. See the [Rust and Tauri port checklist](docs/RUST-PORT.md) for build instructions and verification status.
+
+- **Upgrading from Electron?** Follow [reinstalling and upgrading](docs/USER-GUIDE.md#reinstalling-and-upgrading) to keep your saved profile.
+- **Building from source?** `npm start` launches Tauri. See the [Windows build and verification instructions](CONTRIBUTING.md#rusttauri-development).
+- **Checking a known issue?** The [release notes](https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/latest) describe the pet-window rendering issue. The versioned tag retains its original `preview.1` suffix so existing download links work.
 
 Visit **[miso.abirmahanta.in](https://miso.abirmahanta.in/)** for the product overview, [privacy policy](https://miso.abirmahanta.in/privacy-policy), and [terms of service](https://miso.abirmahanta.in/terms-of-service). The same links are available from MISO's setup, settings, and tray menu and open in your browser.
 
@@ -117,7 +121,7 @@ npm run smoke:packaged    # Electron archive/fuse audit and fresh-profile startu
 node scripts/verify-packaged.mjs --safe-mode
 ```
 
-The [Rust/Tauri packaging instructions](docs/RUST-PORT.md#building-and-signing-the-windows-bridge) cover building the Windows preview installer. The Electron compatibility commands above generate `release/MISO-Setup.exe` with a checksum and the `latest.yml`/`.blockmap` update assets. See [Publishing a release with in-app updates](docs/SECURITY-AND-SHIPPING.md#publishing-a-release-with-in-app-updates) for signed releases.
+The [Rust/Tauri packaging instructions](docs/RUST-PORT.md#building-and-signing-the-windows-bridge) cover building the Windows installer. The Electron compatibility commands above generate `release/MISO-Setup.exe` with a checksum and the `latest.yml`/`.blockmap` update assets. See [Publishing a release with in-app updates](docs/SECURITY-AND-SHIPPING.md#publishing-a-release-with-in-app-updates) for signed releases.
 
 For a configured publisher build, supply `BUTLER_PUBLIC_GOOGLE_CLIENT_ID` and `BUTLER_PUBLIC_GOOGLE_CLIENT_SECRET`. To explicitly reuse the Desktop app configuration saved in your local MISO profile, run `npm run dist:configured`. This exports only the app's OAuth client configuration into the build environment; account tokens, AI keys, and calendar data are excluded.
 
@@ -162,14 +166,14 @@ MISO is released under the [MIT License](LICENSE). Bundled fonts retain their re
 
 ## Code signing policy
 
-> **Status:** signing through SignPath Foundation is pending approval. Releases up to and including 1.0.12 are unsigned.
+> **Status:** MISO 1.0.13 is unsigned. The signed update workflow still requires publisher signing configuration and end-to-end verification.
 
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+The signing workflow uses [SignPath.io](https://about.signpath.io) and [SignPath Foundation](https://signpath.org).
 
 - **Committers and reviewers:** [itsmeabirmohanta](https://github.com/itsmeabirmohanta)
 - **Approvers:** [itsmeabirmohanta](https://github.com/itsmeabirmohanta)
 
-Only MISO's own binaries built from this repository are signed. Signed releases are built on GitHub-hosted runners by [.github/workflows/release.yml](.github/workflows/release.yml), and every signing request is approved manually. Privacy: see the [privacy policy](https://miso.abirmahanta.in/privacy-policy) and [Your data](#your-data). MISO contacts Google for calendar sync, your chosen AI provider only when AI is enabled, and GitHub to check for updates.
+The workflow submits only MISO binaries built from this repository. The [Tauri release workflow](.github/workflows/release-tauri.yml) runs on GitHub-hosted runners and requests manual signing approvals. The [Electron workflow](.github/workflows/release.yml) covers compatibility builds. See the [privacy policy](https://miso.abirmahanta.in/privacy-policy), [Your data](#your-data), and [update requirements](docs/SECURITY-AND-SHIPPING.md#rusttauri-1013-release).
 
 ## Help MISO reach more desktops
 

@@ -2,7 +2,14 @@
 
 Share the published `MISO-Setup.exe`, its SHA-256 checksum, and end-user instructions from [GitHub Releases](https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/latest). Locally generated installers use `release/MISO-Setup.exe`. The development repository can be public; private `.env` files, ignored `artifacts`, logs, screenshots, app-data folders, and existing user profiles must stay outside distribution. See the [publication review](PUBLICATION-REVIEW.md).
 
-## Implemented protections
+## Rust/Tauri 1.0.13 release
+
+- The Windows build protects the vault in `%APPDATA%\dev.butler.desktop\vault.bin` with current-user DPAPI. On first startup, it can read the Electron vault for the same Windows user and migrate it into the new profile. The original vault is kept. See the [Windows Data Protection API](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata).
+- The Rust backend owns account credentials, calendar operations, and optional AI requests. The TypeScript renderer uses the `window.butler` bridge, and Rust validates the caller's window and app origin. Release builds disable DevTools.
+- The [stable Windows release](https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/latest) includes `MISO-Setup.exe` and its SHA-256 checksum. It is unsigned and uses manual installation. The checksum verifies the downloaded bytes against the published value. Publisher identity requires code signing.
+- The Tauri backend enables update checks only for a registered release build with a configured updater public key. The signed workflow builds the signature and `latest.json` from the final installer. It also supports Electron's `latest.yml` and blockmap for the signed bridge. See the [signing checklist](RUST-PORT.md#building-and-signing-the-windows-bridge) and [Tauri updater documentation](https://v2.tauri.app/plugin/updater/).
+
+## Electron compatibility build protections
 
 - The full MISO store is encrypted through Electron safeStorage using the operating system's credential facilities. This includes account email addresses, cached event titles/dates, preferences, API keys, and refresh tokens. Previously plaintext personal fields migrate in place. An unreadable vault causes startup to fail rather than silently discarding data.
 - Windows encryption is tied to the OS user/device protection. It is not a defense against malware running as that user, an administrator, or an unlocked compromised computer. No application can guarantee safety after arbitrary modification by a malicious distributor.
@@ -37,7 +44,7 @@ Google reference: https://developers.google.com/identity/protocols/oauth2/native
 Production verification: https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification
 Electron integrity: https://www.electronjs.org/docs/latest/tutorial/asar-integrity
 
-## Build and verification
+## Electron compatibility build and verification
 
 1. `npm run check` — type check, unit tests, and development build.
 2. `npm run smoke` — real Electron workflows with isolated fake accounts; artifacts stay outside the release.
@@ -46,15 +53,15 @@ Electron integrity: https://www.electronjs.org/docs/latest/tutorial/asar-integri
 
 ## Publishing a release with in-app updates
 
-Installed copies update only from a published GitHub release that carries all three update assets produced by `npm run dist`:
+Use [the Rust/Tauri signing checklist](RUST-PORT.md#building-and-signing-the-windows-bridge) for the Tauri updater. For the Electron compatibility channel, the published release must carry the update assets produced by `npm run dist`:
 
 1. Bump `version` in `package.json` (semantic versioning; installed copies offer only a higher version).
 2. Run the build and verification steps above. The packaged audit confirms that `release/latest.yml` names `MISO-Setup.exe` with that file's exact SHA-512 and that the package's `app-update.yml` points at this repository.
 3. Create a release tagged `v<version>` (the differential download locates the previous release's blockmap by tag) and upload, unrenamed, `MISO-Setup.exe`, `MISO-Setup.exe.blockmap`, `latest.yml`, and optionally `MISO-Setup.exe.sha256` and `USER-GUIDE.md`. Do not mark it as a draft or prerelease.
 
-### Signed releases (SignPath Foundation)
+### Signing the Electron compatibility build
 
-`.github/workflows/release.yml` produces signed releases once the SignPath Foundation OSS application is approved. It runs on a `v<version>` tag that must match `package.json`:
+`.github/workflows/release.yml` is manually dispatched. The legacy signing flow uses a `v<version>` tag that matches `package.json`:
 
 1. Build and audit the release, then package `release/win-unpacked` with `scripts/electron-builder.signed.cjs`. That configuration adds `publisherName: SignPath Foundation` to `app-update.yml`, so signed copies accept only updates signed by that publisher.
 2. Upload `MISO.exe` alone and submit it to SignPath (artifact configuration `app`). Wait for manual approval, then replace the unsigned executable and confirm its signature.
@@ -64,7 +71,7 @@ Installed copies update only from a published GitHub release that carries all th
 
 One-time setup after approval: add the `SIGNPATH_API_TOKEN` repository secret (a submitter's API token) and the `SIGNPATH_ORGANIZATION_ID` variable. Set `SIGNPATH_PROJECT_SLUG` and `SIGNPATH_POLICY_SLUG` variables if they differ from `miso-desktop-pet` and `release-signing`. Create artifact configurations named `app` and `installer` from the reference copies in `.signpath/artifact-configurations/`. The workflow stops before building if the token or organization ID is missing. The uninstaller embedded in the installer is not separately signed.
 
-Once a signed release ships, every later release must be signed by the same publisher; otherwise signed installations reject the update. Publish unsigned test builds only from CI artifacts, never as GitHub releases.
+Once the signed Electron channel ships, it requires the same publisher identity on later updates. Keep unsigned installers on the manual-install path without updater manifests.
 
 A release missing `latest.yml`, or with a renamed installer, produces no update prompt or a failed download. Rebuilding after uploading changes the checksum; upload the `latest.yml` from the same build as the installer. Versions before the first release containing the updater cannot update themselves; those users must install that release manually once.
 

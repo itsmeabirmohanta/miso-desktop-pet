@@ -69,6 +69,10 @@ Invoke the installed `graphify` skill from the repository root:
 
 Use a full rebuild after removals/renames or major refactors, and verify that local imports still resolve to extracted file IDs. Exclude structural call edges unless a future extractor provides reliable scope and caller resolution; retain documented semantic relationships and their confidence tags. Preserve relative forward-slash source paths so committed outputs work across machines. Confirm all graph edge endpoints exist, source locations point to maintained files, and report/HTML/JSON describe the same graph. Recheck this guide's entry points after architecture changes. The map's manifest records the files included in the extraction snapshot; files added later may be absent until the next refresh.
 
+## Rust/Tauri 1.0.13 release
+
+The current release uses the Rust code under `src-tauri/`. Start at `lib.rs` for initialization, `desktop.rs` and `pet.rs` for window placement, and `store.rs` and `vault.rs` for profile migration. The [release verification](../docs/VERIFICATION.md#miso-1013-rusttauri-verification) records the public installer checks. Refer to [shipping details](../docs/SECURITY-AND-SHIPPING.md#rusttauri-1013-release) for the manual installer and future signed update flow.
+
 ## Windows branding and installer
 
 `APP_ID` in `src/shared/brand.ts`, the main process, taskbar window properties, and installed shortcuts share the stable ID `dev.butler.desktop`. Windows Shell uses the packaged `MISO.exe` icon. The default `npm start` runs the Rust/Tauri app from `src-tauri/Cargo.toml`. The `npm run start:electron` compatibility command uses `scripts/start.mjs` to launch Electron's development binary.

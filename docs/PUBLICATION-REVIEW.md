@@ -1,5 +1,9 @@
 # Public repository review
 
+## Rust/Tauri 1.0.13 publication boundary
+
+The [stable release](https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/latest) publishes the unsigned Windows installer and its SHA-256 checksum. GitHub builds use the publisher's Desktop OAuth configuration. Desktop OAuth client values are part of the distributed app. Keep user vaults, account tokens, AI keys, and signing keys outside release assets. The [1.0.13 verification record](VERIFICATION.md#miso-1013-rusttauri-verification) covers the checks on those release bytes. The repository scans below document earlier snapshots.
+
 Reviewed on 13 October 2026 for MISO 1.0.6, before publication of the README changes. This is a publication and secret-exposure review, not a comprehensive application security assessment.
 
 ## Findings

@@ -2,6 +2,12 @@
 
 The Rust/Tauri implementation is maintained alongside the Electron build. Phase 7 tracks the remaining checks for a signed release and automatic migration.
 
+## MISO 1.0.13 stable
+
+On December 18, 2026, [MISO 1.0.13](https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/tag/v1.0.13-preview.1) became the stable Windows x64 release. GitHub retains the original tag for link compatibility. The published installer uses Rust 1.94.0 and Tauri 2.13.1. It is unsigned and distributed with a SHA-256 checksum for manual installation. The [verification record](VERIFICATION.md#miso-1013-rusttauri-verification) lists the scope of the release checks.
+
+Promotion to stable kept the same installer bytes. Signed updates, the installer ID transition, and live service acceptance remain tracked below. The previous [Electron 1.0.12 release](https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/tag/v1.0.12) remains available.
+
 ## Goal
 
 Replace the Electron main process (`src/main/`) with a Rust backend on Tauri 2 while keeping the
@@ -9,8 +15,7 @@ existing TypeScript renderer (`src/renderer/`) and shared contract (`src/shared/
 renderer keeps calling `window.butler`; a Tauri initialization script provides that object, so
 `ButlerAPI` stays the single contract between UI and backend.
 
-The Electron app stays buildable and shippable on this branch until the Rust app reaches parity
-and the migration gate (Phase 7) passes. Nothing here changes the released 1.0.x behaviour.
+The Electron app stays buildable until the remaining parity and migration checks pass. The Rust app is the default source launcher and the current Windows download.
 
 ## Non-negotiable constraints (from AGENTS.md)
 
@@ -122,7 +127,7 @@ Legend: `[x]` done and verified by the noted command · `[~]` done, needs manual
 
 ### Phase 7: shipping and migration
 - [~] NSIS bridge hook looks up Electron's stable GUID using its 64-bit registry view, runs the old uninstaller with `/KEEP_APP_DATA`, and aborts on removal errors. An all-users upgrade requires all-users setup. Elevated setup stops if it finds a legacy per-user installation. Remove that installation from Windows Settings while keeping saved data, then run Tauri setup. The current Tauri bundle registers under `MISO`; preserving the original registration GUID across the engine switch is still open. The local elevated all-users handoff from Electron 1.0.11 to Rust 1.0.13 preserved the original encrypted profile files. A signed updater handoff remains to be tested.
-- [~] The owner selected Tauri's built-in updater. The Rust app reads `latest.json` and requires an installer signature bound to the announced version. The tray check and background polling are restricted to installed Windows release builds configured with the owner's public updater key. The app asks before download and again before installation. The bridge and later Tauri releases also carry `latest.yml` and a blockmap for Electron users who skip releases.
+- [~] The owner selected Tauri's built-in updater. The Rust app reads `latest.json` and requires an installer signature bound to the announced version. The tray check and background polling are restricted to installed Windows release builds configured with the owner's public updater key. The app asks before download and again before installation. The future signed bridge workflow can also publish `latest.yml` and a blockmap for Electron clients. The public 1.0.13 release supports manual installation.
 - [~] `release-tauri.yml` stages Authenticode signing via SignPath, packages the signed executable, signs the final installer with the Tauri key, and generates both manifests. The Electron release workflow remains available during the port. A real SignPath workflow run and a live two-version update check are pending.
 - [x] `npm run test:installer` exercises the actual Tauri hook with isolated HKCU registrations and files. Eight Tauri cases cover fresh install, same and changed install directories, missing install location, nonzero removal, reboot required, a missing uninstaller, and elevated setup declining a per-user handoff. They run alongside eleven Electron fixtures.
 - [~] Startup applies the saved start-at-login choice using the same Windows Run value as Electron for registered installs. Verify the migrated entry in a disposable Windows environment.

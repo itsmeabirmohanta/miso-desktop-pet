@@ -1,5 +1,9 @@
 # MISO optimization review
 
+## Measuring Rust/Tauri 1.0.13
+
+Use the same Windows machine, monitor scaling, synthetic calendar data, and visibility settings for both builds. Record startup-to-pet time, idle CPU, memory, and popup response time. Include MISO's WebView2 child processes when measuring Rust/Tauri and Electron's renderer processes when measuring the compatibility build. Record private working set or account for shared pages consistently. The measurements below are historical Electron results.
+
 Implemented:
 
 - Background polls use incremental feeds. Manual refresh and completed writes still refresh the expanded event window. Healthy calendar lists refresh every 15 minutes.

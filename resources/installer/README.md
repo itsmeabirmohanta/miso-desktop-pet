@@ -1,5 +1,11 @@
 # MISO installer artwork
 
+## Rust/Tauri 1.0.13
+
+The Tauri NSIS bundle uses the shared header and sidebar BMPs and the branding ICO defined in [`tauri.conf.json`](../../src-tauri/tauri.conf.json). [`hooks.nsh`](../../src-tauri/windows/hooks.nsh) handles the legacy Electron handoff while retaining saved app data. Run `npm run test:installer` to check the isolated scenarios. The [Windows bridge build instructions](../../docs/RUST-PORT.md#building-and-signing-the-windows-bridge) cover packaging the current installer.
+
+## Electron compatibility
+
 `sidebar.bmp` (164×314) and `header.bmp` (150×57) are 24-bit BMPs for the assisted NSIS wizard. They reuse MISO's supplied mascot/icon, warm cream, butter yellow, charcoal, and bundled Baloo 2/Inter fonts. Both installer and uninstaller use the branding ICO in `src/assets/branding`.
 
 To regenerate the bitmaps after changing the artwork, run on Windows from the repository root:

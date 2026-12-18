@@ -4,10 +4,14 @@ MISO's public repository is [miso-desktop-pet](https://github.com/itsmeabirmohan
 
 The official product website is **[miso.abirmahanta.in](https://miso.abirmahanta.in/)**. GitHub's About homepage points to it; releases remain available directly from GitHub.
 
+## Share MISO 1.0.13 for Windows
+
+The latest stable download is MISO 1.0.13 with Rust and Tauri 2. Share the [Windows x64 installer](https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/latest/download/MISO-Setup.exe) alongside the [release notes](https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/latest) and [user guide](USER-GUIDE.md). The release is unsigned and uses manual updates.
+
 ## Links to share
 
 - [Download the latest Windows installer](https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/latest/download/MISO-Setup.exe)
-- [Release notes, checksum, and installation guide](https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/latest)
+- [Release notes and checksum](https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/latest)
 - [Product overview and source](https://github.com/itsmeabirmohanta/miso-desktop-pet)
 - [Questions and ideas](https://github.com/itsmeabirmohanta/miso-desktop-pet/discussions)
 

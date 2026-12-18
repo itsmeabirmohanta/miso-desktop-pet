@@ -1,6 +1,16 @@
 ﻿# Implementation verification
 
-## MISO 1.0.12 — 22 October 2026
+## MISO 1.0.13 Rust/Tauri verification
+
+The Windows x64 installer for [MISO 1.0.13](https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/tag/v1.0.13-preview.1) was built with Rust 1.94.0 and Tauri 2.13.1. The stable designation uses the original installer and checksum from the same build.
+
+- [Release workflow](https://github.com/itsmeabirmohanta/miso-desktop-pet/actions/runs/50233266697) built the installer with the publisher's Desktop OAuth configuration and verified fresh-profile startup and the encrypted Rust vault.
+- [Repository checks for the build commit](https://github.com/itsmeabirmohanta/miso-desktop-pet/actions/runs/50233263047) passed. Local checks passed 199 TypeScript tests, 138 Rust tests including synthetic profile migration, and 19 isolated NSIS scenarios.
+- The Rust development launcher passed a desktop self-test with a mock calendar. The elevated local all-users handoff preserved the original Electron vaults, and the installed Rust build was verified on a mixed-scaling display setup.
+
+The release is unsigned and uses manual installation. Live Google consent, AI provider access, signed updater handoff, and the intermittent framed or opaque pet window remain on the [manual acceptance checklist](MANUAL_TESTS.md#rusttauri-1013-on-windows).
+
+## Historical MISO 1.0.12 verification — 22 October 2026
 
 The Windows x64 release was rebuilt from current source using Node.js 22.14.0 and Electron 44.7.0. The build reused only the public Desktop OAuth app configuration from the existing publisher package; no personal profile was read.
 
@@ -26,7 +36,7 @@ MISO 1.0.7 was checked on 13 October 2026 on Windows x64 with Node.js 22 and Ele
 - All 16 original artwork files remained unchanged; both locally bundled fonts and their licenses matched the packaged files. Checked text contrast exceeded 4.5:1 and control boundaries exceeded 3:1.
 - The production dependency audit reported zero known vulnerabilities. This is not a formal security assessment.
 
-The 1.0.7 installer audit required auto-launch at Finish to remain disabled and required Safe Mode and Recovery Profile shortcuts. Earlier per-user silent installation checks completed with exit code 0; that audit did not reinstall over the running user installation or reset its saved data. The current release instead offers the Launch MISO checkbox described above.
+The 1.0.7 installer audit required auto-launch at Finish to remain disabled and required Safe Mode and Recovery Profile shortcuts. Earlier per-user silent installation checks completed with exit code 0 on isolated installs. The later 1.0.12 Electron installer offered the Launch MISO checkbox.
 
 ## Preventing build regressions
 

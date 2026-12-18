@@ -17,7 +17,15 @@ Real Google consent requires live accounts. Automated smoke tests use mock provi
 
 Use a dedicated Google test account and a calendar containing no important data. Automated tests never require real keys.
 
-- [ ] In-app update (per-user and machine-wide installs): install version N, publish (or serve from a test repository) a release N+1 with `MISO-Setup.exe`, `.blockmap`, and `latest.yml`. Within a minute of launch MISO offers N+1; **Later** stays quiet until the next tray **Check for updates…**. **Download** then **Restart now** closes MISO, installs silently (machine-wide asks for UAC once), relaunches MISO, and preserves accounts and settings. **Later** after download installs on Quit. Offline, the background check shows nothing and the tray check reports a failure. An up-to-date tray check reports the installed version.
+## Rust/Tauri 1.0.13 on Windows
+
+- [ ] Fresh install: verify the published checksum, open setup, and complete Google consent with a dedicated test account. Confirm Settings shows **Rebuilt with a new Rust core.**
+- [ ] Manual upgrade: test all-users Electron replacement and the elevated per-user setup guard with disposable installations. Verify migrated accounts and preferences in the Rust vault and compare the original Electron files against the backup.
+- [ ] Pet rendering: check that the artwork is visible, the window has no visible frame or opaque background, and clicks pass through outside the pet. Move across displays with different scaling and confirm the pet stays reachable after restart.
+- [ ] Signed update candidates: test native download and restart confirmations, rejection of a wrong or missing signature, and profile retention. The public 1.0.13 package uses manual installation.
+
+## Shared app behavior
+
 - [ ] Installer finish page: Launch MISO checked opens onboarding and closes the installer without waiting for the app to exit. Unchecked does not launch; opening the shortcut later shows the same welcome slide.
 - [ ] First launch opens welcome with the pet hidden. Start onboarding shows Google sign-in and the optional AI checkbox; Google is mandatory. After consent, show sign-in completed and the Yes/No AI choice. Checkbox preference carries into that choice.
 - [ ] AI Yes opens configuration. Switch providers, verify required key behavior, fail a model test, then correct it. AI remains off until verified. Continue without AI and AI No both proceed to sync without requiring a key.
@@ -52,7 +60,11 @@ Use a dedicated Google test account and a calendar containing no important data.
 - [ ] Drag between displays, disconnect a display, restart with changed display arrangement: pet remains accessible via the tray.
 - [ ] After Start MISO, verify the cat image actually paints inside the screen, not just that its window is visible. Minimize the pet or move its native window off-screen, then activate MISO or use Show MISO from the tray: it restores on a connected display. Change resolution/scaling/work area while idle and while a popup is open; the cat stays reachable and closes stale popup placement.
 - [ ] Test native notification behavior with OS Do Not Disturb; independently check MISO quiet hours.
-- [ ] Enable and disable login startup and verify on Windows/macOS/Linux.
-- [ ] Build/install/uninstall on each target OS; check unsigned-app warnings and OS keyring availability.
+- [ ] Enable and disable login startup on Windows and verify the setting after reboot.
+- [ ] Build, install, and uninstall on Windows x64 with an isolated profile. Verify the unsigned installer behavior and encrypted vault.
+
+## Electron update compatibility
+
+- [ ] In a disposable Electron install with an updater-enabled test build, serve version N+1 with `MISO-Setup.exe`, its blockmap, and `latest.yml`. Verify download and restart prompts, behavior when offline or up to date, and preserved accounts and settings after update.
 
 Known v1 limits: no bulk commands; no arbitrary occurrence-date chooser; no live-service CI; memory-only snooze; bounded encrypted offline event cache; individual pose images and GIF/WebP animation rather than sprite-sheet playback. No signed distribution builds are provided.
