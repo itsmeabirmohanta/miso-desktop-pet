@@ -133,7 +133,7 @@ Legend: `[x]` done and verified by the noted command · `[~]` done, needs manual
 
 ## Building and signing the Windows bridge
 
-Use Node 22.12 or newer and a Rust 1.94 or newer toolchain. From the repository root on Windows, run `npm run build` followed by `npx --yes @tauri-apps/cli@2.13.1 build --bundles nsis`. Follow the public OAuth configuration for a distributable build. Run `npm run test:installer` for the isolated hook fixtures.
+Use Node 22.12 or newer and a Rust 1.94 or newer toolchain. From the repository root on Windows, run `npm run build`, then `cargo build --manifest-path src-tauri/Cargo.toml --release --locked` to compile the app and stage the web assets. Run `npx --yes @tauri-apps/cli@2.13.1 bundle --bundles nsis` to package it. Follow the public OAuth configuration for a distributable build. Run `npm run test:installer` for the isolated hook fixtures.
 
 The owner generates the updater key pair with `npx --yes @tauri-apps/cli@2.13.1 signer generate --write-keys <path-outside-repo>` and retains the private backup. Set the repository variable `MISO_UPDATER_PUBLIC_KEY` to the contents of the generated public key. Set `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` as GitHub Actions secrets for the Tauri workflow. The private key belongs in the signing environment. The build embeds only the public key.
 

@@ -43,7 +43,9 @@ jobs:
           }
           npm run build:release
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          npx --yes @tauri-apps/cli@2.13.1 build --bundles nsis --no-sign --ci -- --locked
+          cargo build --manifest-path src-tauri/Cargo.toml --release --locked
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npx --yes @tauri-apps/cli@2.13.1 bundle --bundles nsis --no-sign --ci
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $version = node -p "require('./package.json').version"
           $release = Join-Path $env:CARGO_TARGET_DIR 'release'
@@ -116,7 +118,7 @@ jobs:
         run: |
           npm run build:release
           if ($LASTEXITCODE -ne 0) { throw "Renderer build failed" }
-          npx --yes @tauri-apps/cli@2.13.1 build --no-bundle --ci -- --locked
+          cargo build --manifest-path src-tauri/Cargo.toml --release --locked
       - uses: actions/upload-artifact@v4
         id: unsigned-app
         with:
