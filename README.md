@@ -3,20 +3,18 @@
   <img src="src/assets/Miso-github-banner.jpg" alt="MISO — Your Little Butler, a desktop pet reminder companion" width="960">
   <p><strong>A little company on your desktop. A little help remembering what matters.</strong></p>
   <p>
-    <a href="https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/tag/v1.0.13-preview.1"><img src="https://img.shields.io/badge/preview-v1.0.13-FFC857?style=flat-square&amp;labelColor=1E1E2E" alt="MISO 1.0.13 Windows preview"></a>
+    <a href="https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/latest"><img src="https://img.shields.io/badge/release-v1.0.13-FFC857?style=flat-square&amp;labelColor=1E1E2E" alt="MISO 1.0.13 stable Windows release"></a>
     <a href="https://github.com/itsmeabirmohanta/miso-desktop-pet/actions/workflows/check.yml"><img src="https://github.com/itsmeabirmohanta/miso-desktop-pet/actions/workflows/check.yml/badge.svg" alt="Build and verification status"></a>
     <img src="https://img.shields.io/badge/platform-Windows_x64-7ED389?style=flat-square&amp;labelColor=1E1E2E" alt="Windows x64">
     <img src="https://img.shields.io/badge/desktop_core-Rust_%2B_Tauri_2-E07A5F?style=flat-square&amp;labelColor=1E1E2E" alt="Rust and Tauri 2 desktop core">
     <img src="https://img.shields.io/badge/AI-optional-FFC857?style=flat-square&amp;labelColor=1E1E2E" alt="AI is optional">
   </p>
   <p>
-    <a href="https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/download/v1.0.13-preview.1/MISO-Setup.exe"><strong>Download for Windows (Rust/Tauri preview)</strong></a>
-    &nbsp; · &nbsp;
-    <a href="https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/latest">Stable release</a>
+    <a href="https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/latest/download/MISO-Setup.exe"><strong>Download for Windows (Rust/Tauri)</strong></a>
     &nbsp; · &nbsp;
     <a href="https://miso.abirmahanta.in/">Official website</a>
     &nbsp; · &nbsp;
-    <a href="https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/tag/v1.0.13-preview.1">Preview notes</a>
+    <a href="https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/latest">Release notes</a>
     &nbsp; · &nbsp;
     <a href="docs/USER-GUIDE.md">User guide</a>
   </p>
@@ -28,7 +26,7 @@ MISO is a small, draggable desktop cat that helps you keep up with Google Calend
 
 ## Rebuilt with a new Rust core
 
-The [MISO 1.0.13 Windows preview](https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/tag/v1.0.13-preview.1) uses Rust 1.94 and Tauri 2.13.1 on Windows x64. It keeps the familiar TypeScript interface, can migrate your existing encrypted MISO profile, and corrects pet placement on monitors with different display scales. The preview is unsigned and installed manually. MISO 1.0.12 remains the latest stable release. See the [Rust and Tauri port checklist](docs/RUST-PORT.md) for build instructions and verification status.
+[MISO 1.0.13](https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/tag/v1.0.13-preview.1) is the stable Rust/Tauri release for Windows x64. It uses Rust 1.94 and Tauri 2.13.1, can migrate your existing encrypted MISO profile, and corrects pet placement on monitors with different display scales. The installer is unsigned and updates are installed manually. See the [Rust and Tauri port checklist](docs/RUST-PORT.md) for build instructions and verification status.
 
 Visit **[miso.abirmahanta.in](https://miso.abirmahanta.in/)** for the product overview, [privacy policy](https://miso.abirmahanta.in/privacy-policy), and [terms of service](https://miso.abirmahanta.in/terms-of-service). The same links are available from MISO's setup, settings, and tray menu and open in your browser.
 
@@ -58,7 +56,7 @@ Optional AI setup accepts your provider key and can discover and verify a model 
 
 ## Start in three steps
 
-1. **Install:** download the [Rust/Tauri MISO-Setup.exe](https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/download/v1.0.13-preview.1/MISO-Setup.exe), run it, and leave the launch option checked on the finish page, or open **MISO** later from Start.
+1. **Install:** download the [Rust/Tauri MISO-Setup.exe](https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/latest/download/MISO-Setup.exe), run it, and leave the launch option checked on the finish page, or open **MISO** later from Start.
 2. **Connect:** sign in to your own Google account in your browser. Add more accounts and select your calendars in Settings.
 3. **Ask:** click the cat or press **Ctrl+Alt+B** to add a reminder, task, important date, or view your calendar. Change the shortcut in Settings.
 
@@ -72,7 +70,7 @@ Optional AI setup accepts your provider key and can discover and verify a model 
 
 **Distribution status:** Windows x64 is the verified installer target. The current installer is unsigned and may show a Windows reputation warning. The publisher-configured release includes default Google sign-in configuration; Google's consent warning remains until the OAuth project completes the required verification. Download availability and Google approval are separate. See the [installation and troubleshooting guide](docs/USER-GUIDE.md).
 
-The [preview checksum](https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/download/v1.0.13-preview.1/MISO-Setup.exe.sha256) verifies the installer download. Each user connects their own accounts after installing.
+The [release checksum](https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/latest/download/MISO-Setup.exe.sha256) verifies the installer download. Each user connects their own accounts after installing.
 
 ## Your data
 
@@ -175,6 +173,6 @@ Only MISO's own binaries built from this repository are signed. Signed releases 
 
 ## Help MISO reach more desktops
 
-Save the repository with a star, watch releases for updates, or share the [Windows preview](https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/tag/v1.0.13-preview.1) with someone who would enjoy a desktop companion. Have a question or an idea? Join [Discussions](https://github.com/itsmeabirmohanta/miso-desktop-pet/discussions). Report reproducible bugs and request features through the [issue forms](https://github.com/itsmeabirmohanta/miso-desktop-pet/issues/new/choose).
+Save the repository with a star, watch releases for updates, or share the [Windows release](https://github.com/itsmeabirmohanta/miso-desktop-pet/releases/latest) with someone who would enjoy a desktop companion. Have a question or an idea? Join [Discussions](https://github.com/itsmeabirmohanta/miso-desktop-pet/discussions). Report reproducible bugs and request features through the [issue forms](https://github.com/itsmeabirmohanta/miso-desktop-pet/issues/new/choose).
 
 See [shareable links and a short product introduction](docs/SHARING.md).
